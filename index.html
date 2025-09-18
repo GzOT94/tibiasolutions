@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TibiaSolutions — Scripts, Mapas, Web y Servicios</title>
+<meta name="description" content="TibiaSolutions para vender y comprar scripts, mapas, herramientas y servicios para servidores de Tibia (OTServ)." />
+<style>
+  /* === Base + Estética tipo TibiaSolutions v3 (skin) === */
+  :root{
+    --bg:#0e0a1a;--card:#171329;--muted:#c4bfe0;--text:#faf7ff;--sub:#c4bfe0;
+    --brand:#7c3aed;--brand-2:#f472b6;--border:rgba(244,114,182,.22);--pill:#120e22
+  }
+  .dark:root{ --bg:#0e0a1a }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+  a{color:inherit}
+  .container{max-width:1120px;margin:0 auto;padding:16px}
+  .btn{padding:.6rem .9rem;border-radius:16px;border:1px solid rgba(255,255,255,.14);
+       background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;font-weight:600;cursor:pointer;box-shadow:0 14px 30px rgba(124,58,237,.28)}
+  .btn.secondary{background:rgba(255,255,255,.04);color:var(--text);border-color:rgba(124,58,237,.35)}
+  .btn.small{padding:.45rem .6rem;font-size:.9rem}
+  .chip{display:inline-flex;gap:.4rem;align-items:center;font-size:.75rem;border:1px solid var(--border);background:#fff7ed;padding:.3rem .6rem;border-radius:999px}
+  .badge{display:inline-block;padding:.25rem .6rem;border-radius:999px;font-size:.75rem;
+         background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#110a1f;border:1px solid rgba(255,255,255,.15)}
+  .card{border:1px solid var(--border);border-radius:18px;box-shadow:0 14px 40px rgba(8,6,20,.35);background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.00))}
+  .card-header{padding:16px 16px 0 16px}
+  .card-title{font-weight:800}
+  .card-content{padding:12px 16px 16px 16px;color:var(--sub)}
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}
+  .rounded{border-radius:18px}
+  .search{position:relative}
+  .search input{width:100%;padding:.7rem .9rem .7rem 2.1rem;border-radius:16px;border:1px solid rgba(124,58,237,.28);background:rgba(255,255,255,.05);color:var(--text)}
+  .search svg{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);opacity:.8}
+  header{position:sticky;top:0;background:rgba(12,10,22,.55);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(244,114,182,.18);z-index:10}
+  header.scrolled{box-shadow:0 10px 28px rgba(16,12,32,.55)}
+  .logo{display:flex;align-items:center;gap:.6rem}
+  .logo-mark{height:36px;width:36px;display:grid;place-content:center;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#110a1f;border-radius:12px;font-weight:900}
+  h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:.4rem 0 0 0}
+  .muted{color:var(--sub)}
+  .hero{position:relative;overflow:hidden;border:1px solid var(--border);padding:28px;border-radius:24px;
+        background:linear-gradient(135deg, rgba(124,58,237,.16) 0%, rgba(16,11,34,.35) 45%, rgba(244,114,182,.12) 100%)}
+  .pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--pill);padding:.35rem .6rem;border-radius:999px;font-size:.78rem}
+  .tabs{display:flex;flex-wrap:wrap;gap:.5rem;background:transparent;border:1px solid var(--border);padding:6px;border-radius:16px}
+  .tab{border:none;background:transparent;padding:.4rem .8rem;border-radius:12px;font-weight:600;cursor:pointer;color:var(--text)}
+  .tab[aria-selected="true"]{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff}
+  .list{list-style:disc;padding-left:1.1rem;margin:.4rem 0}
+  footer{border-top:1px solid var(--border);padding-top:16px;margin-top:24px;color:#c4c7d4;font-size:.9rem}
+  /* Custom select styles */
+#sortBy {
+  background: linear-gradient(120deg, var(--brand), var(--brand-2));
+  color: #fff;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .5rem;
+  width: 100%;
+}
+#sortBy option {
+  background: #171329;
+  color: #faf7ff;
+}
+
+/* Cart sheet */
+  .sheet{position:fixed;top:0;right:-480px;width:420px;max-width:90vw;height:100vh;background:var(--card);box-shadow:-8px 0 24px rgba(0,0,0,.18);border-left:1px solid var(--border);transition:all .28s ease;z-index:50;display:flex;flex-direction:column}
+  .sheet.open{right:0}
+  .sheet-header{padding:16px;border-bottom:1px solid var(--border);font-weight:800}
+  .sheet-body{padding:16px;overflow:auto;flex:1}
+  .sheet-footer{padding:16px;border-top:1px solid var(--border)}
+  .line{height:1px;background:var(--border);margin:12px 0}
+  .hidden{display:none}
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:60}
+  .modal .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;max-width:560px;width:92%}
+  /* Barra de progreso de scroll */
+  #scrollProgress{position:fixed;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--brand),var(--brand-2));transform:scaleX(0);transform-origin:0 50%;z-index:100}
+  @media (max-width: 900px){ .grid-3{grid-template-columns:1fr} .grid-2{grid-template-columns:1fr} }
+</style>
+
+<!-- BEGIN: Modal Tabs + Carousel CSS -->
+<style>
+/* Tabs */
+.pm-tab.active { outline: 2px solid var(--primary, #8a5cff); }
+/* Panels */
+.pm-panel.hidden { display:none; }
+/* Carrusel */
+.pm-stage-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0e0e12;
+  min-height: 220px;
+}
+.pm-stage iframe,
+.pm-stage img,
+.pm-stage video {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pm-stage { position: relative; aspect-ratio: 16/9; }
+.pm-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: rgba(0,0,0,.45);
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+}
+.pm-prev { left: 8px; }
+.pm-next { right: 8px; }
+.pm-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(88px,1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.pm-thumb {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #101014;
+  cursor: pointer;
+  aspect-ratio: 16/9;
+}
+.pm-thumb.active { border-color: var(--primary, #8a5cff); }
+.pm-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.pm-thumb .icon {
+  display:flex; align-items:center; justify-content:center;
+  width:100%; height:100%; font-size:14px; color:#ddd;
+}
+/* Simple modal container fallback if not styled */
+.modal.hidden { display:none; }
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal .box { background:#121218; border:1px solid #222; border-radius:16px; padding:16px; max-width:500px; width:100%; max-height:90vh; overflow:auto; }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  padding: 28px;
+  border-radius: 24px;
+  background: rgba(0,0,0,.45); /* overlay oscuro */
+  color: #fff; /* texto claro encima del video */
+  z-index: 1;
+}
+
+.hero .bg-video {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: -1; /* el video queda detrás */
+  border-radius: 24px;
+}
+
+.hero .grid-3 .card {
+  background: var(--card);
+}
+
+</style>
+<!-- END: Modal Tabs + Carousel CSS -->
+
+<style>
+/* Aviso superior (centrado) */
+.notice {
+  text-align: center;
+  background: rgba(255,255,255,.04);
+  border: 1px dashed var(--border, #ccc);
+  padding: 10px 14px;
+  border-radius: 14px;
+  margin: 18px 0 10px 0;
+  font-size: .95rem;
+}
+</style>
+<style>
+/* === Cotiza Modal + FAB === */
+.cotiza-fab{
+  position: fixed; right: auto; bottom: 24px; z-index: 1000;
+  padding: 12px 16px; border-radius: 999px; font-weight: 600;
+  background: var(--primary, #875cff); color: #fff; border: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer;
+}
+.cotiza-fab:hover{ filter: brightness(1.05) }
+.cotiza-overlay{
+  position: fixed; inset: 0; background: rgba(0,0,0,.65);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1001; backdrop-filter: blur(2px);
+}
+.cotiza-modal{
+  width: min(1100px, 92vw); height: min(90vh, 1000px);
+  background: var(--card, #1a1525); border-radius: 18px;
+  overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.45);
+  border: 1px solid var(--border, #2a2238);
+  display: flex; flex-direction: column;
+}
+.cotiza-modal-header{
+  display:flex; align-items:center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border, #2a2238);
+}
+.cotiza-modal-header h3{ margin:0; font-size: 18px; color: var(--text, #eae3ff); }
+.cotiza-close{
+  border: 0; background: transparent; color: var(--textMuted, #c9c0e8);
+  font-size: 22px; cursor: pointer; padding: 4px 8px; border-radius: 8px;
+}
+.cotiza-close:hover{ background: rgba(255,255,255,.06); }
+.cotiza-modal-body{ flex: 1; }
+.cotiza-modal-body iframe{
+  width: 100%; height: 100%; border: 0; display: block; background: var(--card, #1a1525);
+}
+@media (max-width: 640px){
+  .cotiza-fab{ right: 16px; bottom: 16px; padding: 10px 14px; }
+}
+</style>
+</head>
+<body>
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <header>
+    <div class="container flex items-center justify-between gap-3" style="padding:12px 16px">
+    <a class="logo" href="/" aria-label="TibiaSolutions">
+      <!-- REEMPLAZA el bloque anterior (.logo-mark + texto) por esta imagen -->
+      <img src="./media/logo.png"
+     alt="TibiaSolutions"
+     class="logo-img"
+     height="60"
+     width="250">
+    </a>
+      <div class="search" style="flex:1;max-width:460px;margin:0 12px" aria-label="Buscar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.2-4.2M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search" placeholder="Buscar scripts, mapas, servicios..." />
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn small secondary" id="themeToggle" title="Cambiar tema">🌙</button>
+        <button class="btn small secondary" id="openCartBtn">
+          <span style="margin-right:.45rem">🛒</span><span id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:18px">
+    <section class="hero">
+  <!-- 🎥 Video de fondo -->
+  <video autoplay muted loop playsinline class="bg-video">
+    <source src="./media/intro.mp4" type="video/mp4">
+    Tu navegador no soporta videos HTML5.
+  </video>
+
+  <!-- Contenido -->
+  <span class="pill">✔ Soluciones profesionales para servidores de Tibia</span>
+  <h1>Venta de <span style="color:#f472b6">Servidores, Scripts, Mapas, Web/Launcher</span> y Soporte Profesional para OTServ (TFS 0.4 y 1.4+)</h1>
+  <p class="muted" style="max-width:680px">
+    TibiaSolutions especializado en OTServ: venta de scripts, mapas, systems, herramientas y soporte. Entregas documentadas y compatibles con TFS 0.4 y 1.4+
+  </p>
+  <div class="flex gap-3" style="margin-top:12px"></div>
+  <div class="grid grid-3" style="margin-top:16px">
+    <div class="card"><div class="card-content"><b>Entrega documentada</b><br/>README y pasos de instalación en cada compra.</div></div>
+    <div class="card"><div class="card-content"><b>Compatibilidad</b><br/>Probado en TFS 0.4 y TFS 1.4+ (Canary), con ejemplos y guías incluidas.</div></div>
+    <div class="card"><div class="card-content"><b>Soporte</b><br/>Asistencia directa en integración, dudas y ajustes.</div></div>
+  </div>
+</section>
+
+
+<div class="notice" id="filtersNotice">
+  Usa los <strong>filtros</strong> (categoría o precio) para ver productos.
+</div>
+<section id="products-section" 
+         style="margin-top:28px; display:flex; justify-content:center; align-items:center;">
+  <div class="tabs" role="tablist" aria-label="Categorías" style="flex-wrap:wrap; display:flex; gap:10px;">
+    <button class="tab" role="tab" data-cat="all">Todos</button>
+    <button class="tab" role="tab" data-cat="scripts">Scripts</button>
+    <button class="tab" role="tab" data-cat="maps">Mapas</button>
+    <button class="tab" role="tab" data-cat="web">WebSite</button>
+    <button class="tab" role="tab" data-cat="launcher">Launcher</button>
+    <button class="tab" role="tab" data-cat="tools">Herramientas</button>
+    <button class="tab" role="tab" data-cat="services">Servicios</button>
+    <button class="tab" role="tab" data-cat="datapack">DataPack</button>
+  </div>
+</section>
+
+
+      <!-- Filtros -->
+      <div class="grid grid-3" style="margin-top:12px">
+        <div class="card"><div class="card-content">
+          <div style="font-weight:700;margin-bottom:6px">Filtrar por precio</div>
+          <div class="flex items-center gap-2">
+            <input id="minPrice" type="number" min="0" step="1" placeholder="Mín" style="padding:.5rem;border:1px solid rgba(124,58,237,.28);border-radius:12px;width:100%;background:rgba(255,255,255,.05);color:var(--text)">
+            <input id="maxPrice" type="number" min="0" step="1" placeholder="Máx" style="padding:.5rem;border:1px solid rgba(124,58,237,.28);border-radius:12px;width:100%;background:rgba(255,255,255,.05);color:var(--text)">
+            <button class="btn small secondary" id="clearPrice">Limpiar</button>
+          </div>
+        </div></div>
+        <div class="card"><div class="card-content">
+          <div style="font-weight:700;margin-bottom:6px">Ordenar</div>
+          <select id="sortBy" style="padding:.5rem;border:1px solid rgba(124,58,237,.28);border-radius:12px;width:100%;background:rgba(255,255,255,.05);color:var(--text)">
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+          </select>
+        </div></div>
+        <div class="card"><div class="card-content">
+          <div style="font-weight:700;margin-bottom:6px">Bundles</div>
+          <div class="muted" style="font-size:.9rem">Compra 3 o más productos y obtén <b>10% de descuento</b> automático en el carrito.</div>
+        </div></div>
+      </div>
+
+      <div id="products" class="grid grid-3" style="margin-top:16px"></div>
+    </section>
+  </main>
+
+<footer class="container">
+  <nav class="flex gap-3" style="display:flex; justify-content:center; align-items:center;">
+    <div style="margin-top:8px;font-size:.8rem;">
+      © <span id="year"></span> TibiaSolutions — Hecho con ♥ para la comunidad.
+    </div>
+  </nav>
+</footer>
+
+
+  <!-- Carrito -->
+  <aside id="cartSheet" class="sheet" aria-hidden="true">
+    <div class="sheet-header">Tu carrito</div>
+    <div class="sheet-body" id="cartItems"></div>
+    <div class="sheet-footer">
+      <div id="bundleMsg" class="muted" style="font-size:.9rem;margin-bottom:6px"></div>
+      <div class="flex items-center justify-between">
+        <strong>Subtotal</strong>
+        <strong id="cartSubtotal">$0</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span>Descuento</span>
+        <span id="cartDiscount">-$0</span>
+      </div>
+      <div class="flex items-center justify-between" style="margin-top:6px">
+        <strong>Total</strong>
+        <strong id="cartTotal">$0</strong>
+      </div>
+      <button class="btn" style="width:100%;margin-top:10px" id="checkoutBtn">Finalizar compra</button>
+    </div>
+  </aside>
+
+<script>
+  // ======= Datos =======
+  const PRODUCTS = [
+    // Scripts
+	{id:'boosted-monsters-daily', title:'Boosted Monsters Daily', desc:'Selecciona 2 monstruos cada día, guarda en MySQL, anuncia al login y spawnea en el templo.', longDesc:'Sistema automatizado que elige al azar 2 monstruos “boosted” cada día, los persiste en DB (para consistencia entre reinicios), muestra un mensaje a cada jugador al iniciar sesión y los spawnea en posiciones configurables (ej.: templo). Incluye multiplicadores configurables para EXP y loot (listos para usar en tu lógica de drop/exp), y un modal de bienvenida con el listado del día.', category:'scripts', price:10, tag:'TFS 1.x • Canary', rating:4.8, sold:57, img:'', content:['boosted_monsters.lua','boosted_monsters.sql']},
+	{id:'legendary-imbuement', title:'Imbuement Legendary (Base 4)', desc:'Nuevo nivel de imbuement compatible con TFS. Configurable y seguro.', longDesc:'Nuevo nivel de imbuement \'Legendary (base 4)\'. Replica los efectos del nivel 3 pero con requisitos personalizados (ej.: item 22721 x5). Seguro para el balance, con tiempos, costos y probabilidades configurables. Compatible con TFS 1.x • Canary y con guía clara para integrar.', category:'scripts', price:25, tag:'Plug & Play', rating:4.7, sold:201, img:'', reviews:['“Configuración sencilla” — A. Pérez']},
+	{id:'pk-arena-system', title:'Sistema de Arenas PvE/PvP', desc:'Arenas instanciadas con rachas, rankings semanal/permanente y recompensas.', content:'Arenas instanciadas con rachas, rankings semanal/permanente y recompensas.', longDesc:'Sistema completo de arenas con instancias PvE/PvP, oleadas y rachas, ranking semanal y permanente, recompensas configurables, protección dentro de la arena y soporte para múltiples arenas/instancias en paralelo. Incluye hooks para drops, monedas de arena y broadcast al terminar.', category:'scripts', price:69, tag:'TFS 1.4+', rating:4.9, sold:312, img:'', reviews:['“Muy divertido en mi server” — J. Torres','“Ranking funciona perfecto” — M. Lima']},
+    {id:'guild-system', title:'Sistema de Guild Wars Avanzado', desc:'Ranking, recompensas y estadísticas detalladas de guerras.', longDesc:'Sistema avanzado de Guild Wars con tracking de kills/deaths, puntos, rachas, y métricas por guerra. Incluye ranking, recompensas opcionales, reportes y panel para revisar resultados. Listo para eventos y ligas PvP.', category:'scripts', price:45, tag:'PvP', rating:4.8, sold:154, img:'', reviews:['“Mejora el endgame PvP” — R. Sousa']},
+    {id:'battlepass', title:'Battle Pass para OT', desc:'Temporadas, misiones, tiers y recompensas automáticas.', longDesc:'Battle Pass para OT con temporadas, misiones diarias/semanales, tiers free y premium, recompensas automáticas y desafíos configurables. Persistencia por cuenta, UI simple de canje y utilidades para crear nuevas temporadas rápidamente.', category:'scripts', price:59, tag:'Monetización', rating:4.6, sold:98, img:'', reviews:['“Aumentó el engagement” — D. Quiroga']},
+
+    // Mapas
+    {id:'ot-map-pack', title:'Pack de Mapas Premium', desc:'Zonas de caza, ciudades y quests listas para integrar.', longDesc:'Pack de mapas premium: ciudades detalladas, zonas de caza optimizadas, dungeons y puntos de interés. Pensado para plug & play con minimización de conflictos de coordenadas y ejemplos de spawns/quests para integrar rápido.', category:'maps', price:49, tag:'Optimizado', rating:4.8, sold:276, img:'', reviews:['“Bien detallados” — L. Mena']},
+    {id:'quest-pack', title:'Paquete de Quests Épicas', desc:'Inquisition, Ferumbras y quests custom.', longDesc:'Colección de quests épicas (Inquisition, Ferumbras y contenido custom) con rutas, checks y scripts auxiliares. Incluye NPCs, llaves y áreas listas para usar, con notas para adaptar recompensas a tu economía.', category:'maps', price:59, tag:'Quest Ready', rating:4.5, sold:133, img:'', reviews:['“Los players lo aman” — F. León']},
+
+    // Web
+    {id:'web-template', title:'Plantilla Web para OT (Next.js)', desc:'Sitio moderno con ranking, shop, auth y blog.', longDesc:'Plantilla Next.js moderna para servidores OT: ranking, highscores, tienda, autenticación y blog. Diseño responsive, SEO-friendly, componentes reutilizables y endpoints de ejemplo para conectar con tu base de datos.', category:'web', price:99, tag:'SEO Ready', rating:4.9, sold:188, img:'', reviews:['“Cambia la imagen del server” — H. Campos']},
+    {id:'shop-addon', title:'Módulo de Tienda Premium', desc:'Compatible con Znote/MyAAC con ofertas dinámicas.', longDesc:'Módulo de tienda premium para Znote/MyAAC con ofertas dinámicas, categorías, historial de compras y ejemplos de integración de métodos de pago. Incluye utilidades para bundles y promociones temporales.', category:'web', price:39, tag:'Webshop', rating:4.6, sold:120, img:'', reviews:['“Ventas +20%” — S. Bahamondes']},
+	
+	//Launcher
+    {id:'launcher', title:'Launcher Auto-Update + Noticias API', desc:'Actualizador con canal de noticias por JSON y verificación de archivos.', longDesc:'Launcher con auto-actualización, canal de noticias por JSON y verificación de integridad de archivos. Soporta descargas diferenciales, reintentos y validación de versión. Pensado para reducir soporte al usuario final.', category:'launcher', price:59, tag:'Windows', rating:4.7, sold:141, img:'', reviews:['“Update sin drama” — C. Vidal']},
+    
+	// Herramientas
+    {id:'tooling-bundle', title:'Bundle de Herramientas DEV', desc:'CLI para deploy, backup, migraciones, y visual helper Bash.', longDesc:'Bundle de herramientas para admins y devs: CLI para deploy, backups, migraciones y un asistente visual en Bash. Incluye scripts de automatización y ejemplos para integrarse a cron o pipelines.', category:'tools', price:39, tag:'DevOps', rating:4.5, sold:167, img:'', reviews:['“Ahorra tiempo” — K. Dávila']},
+
+    // Servicios
+    {id:'full-setup', title:'Configuración Completa del Servidor', desc:'Desde el VPS hasta el game balance. Entrega con pruebas y documentación.', longDesc:'Servicio integral: desde VPS y seguridad básica hasta configuración del servidor, balance inicial, pruebas de carga y entrega documentada. Ideal para lanzar rápido con buenas prácticas.', category:'services', price:199, tag:'Llave en mano', rating:5.0, sold:61, img:'', reviews:['“Servicio 10/10” — P. Navas']},
+    {id:'performance-audit', title:'Auditoría de Rendimiento', desc:'Perfilado, optimización de scripts y cache de I/O para TFS.', longDesc:'Auditoría de rendimiento con perfilado de scripts, análisis de I/O y caché, identificación de cuellos de botella y un informe con recomendaciones priorizadas. Enfocado en reducir lag spikes y mejorar TPS.', category:'services', price:79, tag:'Benchmark', rating:4.9, sold:144, img:'', reviews:['“Cero lag spikes” — L. Ortega']},
+
+    // DataPack
+    {id:'addon-pack', title:'Pack de Addons con puntos', desc:'Sistema de canje por puntos integrado.', longDesc:'Pack de addons listo para integrarse con un sistema de puntos/canje. Incluye estructura para rarezas, costos sugeridos y ejemplos de efectos visuales para realzar la sensación de recompensa.', category:'datapack', price:19, tag:'Datapack', rating:4.4, sold:85, img:'', reviews:['“Sistema claro y justo” — V. Rojas']},
+    {id:'mount-pack', title:'Pack de Mounts personalizadas', desc:'Monturas con efectos y rarezas por tier.', longDesc:'Monturas personalizadas con efectos y rarezas por tier. Incluye configuraciones de velocidad/estética y ejemplos de cómo introducirlas como recompensas o drops especiales.', category:'datapack', price:29, tag:'Datapack', rating:4.6, sold:73, img:'', reviews:['“Coleccionables top” — M. Cáceres']},
+    {id:'vip-days', title:'Paquete de Días VIP/Premium', desc:'Integración con onAddVip y premiumDays (límite 365).', longDesc:'Paquete de días VIP/Premium con integración a onAddVip y premiumDays (límite 365). Incluye checks para evitar sobreacumulación y ejemplos de beneficios VIP configurables.', category:'datapack', price:15, tag:'Datapack', rating:4.8, sold:210, img:'', reviews:['“Fácil monetizar” — J. Molina']},
+  ];
+
+  const state = { cat:'all', q:'', cart:[], minPrice:null, maxPrice:null, sortBy:'featured', touched:false};
+
+  const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // Elements
+  const productsEl = document.getElementById('products');
+  const bestEl = document.getElementById('bestsellers');
+  const searchEl = document.getElementById('search');
+  const cartBtn1 = document.getElementById('openCartBtn');
+  const cartBtn2 = document.getElementById('openCartBtn2');
+  const cartSheet = document.getElementById('cartSheet');
+  const cartItems = document.getElementById('cartItems');
+  const cartSubtotal = document.getElementById('cartSubtotal');
+  const cartDiscount = document.getElementById('cartDiscount');
+  const cartTotal = document.getElementById('cartTotal');
+  const cartCount = document.getElementById('cartCount');
+  const themeToggle = document.getElementById('themeToggle');
+  const bundleMsg = document.getElementById('bundleMsg');
+
+  const quoteBtn = document.getElementById('openQuoteBtn');
+  const quoteModal = document.getElementById('quoteModal');
+  const closeQuoteBtn = document.getElementById('closeQuoteBtn');
+
+  const minPriceEl = document.getElementById('minPrice');
+  const maxPriceEl = document.getElementById('maxPrice');
+  const clearPriceEl = document.getElementById('clearPrice');
+  const sortByEl = document.getElementById('sortBy');
+
+  function format(n){ return '$' + Number(n).toFixed(0) }
+  function starRow(r){
+    const x = Math.round(r||0);
+    return '★'.repeat(Math.min(x,5)) + '☆'.repeat(Math.max(0,5-x));
+  }
+
+  function matches(p){
+    const inCat = state.cat==='all' || p.category===state.cat;
+    const q = state.q.trim().toLowerCase();
+    const inQ = !q || (p.title+' '+p.desc+' '+p.tag).toLowerCase().includes(q);
+    const priceOK = (state.minPrice==null || p.price>=state.minPrice) && (state.maxPrice==null || p.price<=state.maxPrice);
+    return inCat && inQ && priceOK;
+  }
+
+  function sortList(list){
+    switch(state.sortBy){
+      case 'price-asc': return list.sort((a,b)=>a.price-b.price);
+      case 'price-desc': return list.sort((a,b)=>b.price-a.price);
+      case 'rating-desc': return list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+      default: return list; // featured
+    }
+  }
+
+  function productCard(p){
+    return `
+      <div class="card">
+        <div class="card-header flex items-center justify-between">
+          <span class="badge">${p.tag}</span>
+          <span class="muted">${p.category}</span>
+        </div>
+        <div class="card-content">
+          ${p.img?`<img src="${p.img}" alt="${p.title}" style="width:100%;border-radius:12px;margin-bottom:8px">`:''}
+          <div style="font-weight:800;margin-bottom:6px">${p.title}</div><div style="margin-bottom:8px">${p.desc}</div>
+          <ul class="list">
+            <li>Entrega inmediata</li>
+            <li>Archivo .zip con README</li>
+            <li>Soporte básico incluido</li>
+          </ul>
+          ${p.reviews?`<div class="muted" style="font-size:.8rem;margin-top:8px">${p.reviews.map(r=>`<div>★ ${r}</div>`).join('')}</div>`:''}
+          <div class="flex items-center justify-between" style="margin-top:10px">
+            <div style="font-weight:800;font-size:1.1rem">${format(p.price)}</div>
+            <button class="btn small" data-view="${p.id}">Ver 👀</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  
+function renderProducts(){
+    // Mostrar productos SOLO si hay filtros aplicados
+    const hasFilters = (
+      (state.cat && (state.cat !== 'all' || state.touched)) ||
+      (state.minPrice != null) ||
+      (state.maxPrice != null) ||
+      (state.q && state.q.trim() !== '')
+    );
+    if (!hasFilters) { productsEl.innerHTML = ""; return; }
+    const list = sortList(PRODUCTS.filter(matches));
+    productsEl.innerHTML = list.length
+      ? list.map(productCard).join('')
+      : `<div class="empty-hint" style="padding:0px;border:1px dashed var(--border);border-radius:0px;text-align:center;opacity:.0">
+         </div>`;
+  }
+function renderBestsellers(){
+    const list = [...PRODUCTS].sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,3);
+    bestEl.innerHTML = list.map(productCard).join('');
+  }
+
+  function renderCart(){
+    if(state.cart.length===0){
+      cartItems.innerHTML = '<p class="muted">Aún no tienes productos en el carrito.</p>';
+      cartSubtotal.textContent = format(0);
+      cartDiscount.textContent = '-'+format(0);
+      cartTotal.textContent = format(0);
+      cartCount.textContent = '0';
+      bundleMsg.textContent = '';
+      return;
+    }
+    cartItems.innerHTML = state.cart.map(it => `
+      <div class="flex items-center justify-between" style="border:1px solid var(--border);border-radius:16px;padding:10px;margin-bottom:10px">
+        <div>
+          <div style="font-weight:700">${it.title}</div>
+          <div class="muted" style="font-size:.85rem">x${it.qty} · ${format(it.price)}</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn small secondary" data-dec="${it.id}">-</button>
+          <button class="btn small" data-inc="${it.id}">+</button>
+          <button class="btn small secondary" data-rem="${it.id}">Quitar</button>
+        </div>
+      </div>
+    `).join('');
+    const subtotal = state.cart.reduce((a,b)=>a+b.price*b.qty,0);
+    const count = state.cart.reduce((a,b)=>a+b.qty,0);
+    // Bundle: 10% si 3 o más items
+    const discount = count>=3 ? Math.round(subtotal*0.10) : 0;
+    cartSubtotal.textContent = format(subtotal);
+    cartDiscount.textContent = '-'+format(discount);
+    cartTotal.textContent = format(subtotal-discount);
+    cartCount.textContent = String(count);
+    bundleMsg.textContent = count>=3 ? 'Descuento bundle aplicado (10%)' : '';
+  }
+
+  function openCart(open=true){
+    cartSheet.classList.toggle('open', open);
+    cartSheet.setAttribute('aria-hidden', open? 'false' : 'true');
+    if(open) renderCart();
+  }
+
+  function addToCart(id){
+    const p = PRODUCTS.find(x=>x.id===id);
+    if(!p) return;
+    const i = state.cart.findIndex(x=>x.id===id);
+    if(i>=0) state.cart[i].qty += 1; else state.cart.push({...p, qty:1});
+    renderCart();
+  }
+
+  // Clicks
+  document.addEventListener('click', (e)=>{
+    const t = e.target;
+    if(t.matches('[data-add]')){ addToCart(t.getAttribute('data-add')); }
+    if(t.matches('[data-rem]')){ const id=t.getAttribute('data-rem'); state.cart = state.cart.filter(x=>x.id!==id); renderCart(); }
+    if(t.matches('[data-inc]')){ const id=t.getAttribute('data-inc'); const it=state.cart.find(x=>x.id===id); if(it){ it.qty++; renderCart(); }}
+    if(t.matches('[data-dec]')){ const id=t.getAttribute('data-dec'); const it=state.cart.find(x=>x.id===id); if(it){ it.qty=Math.max(1,it.qty-1); renderCart(); }}
+    if(t.closest('.tab')){
+      document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected','false'));
+      const btn = t.closest('.tab'); btn.setAttribute('aria-selected','true');
+      state.touched = true; state.cat = btn.getAttribute('data-cat'); renderProducts();
+    }
+  });
+
+  // Search
+  if (searchEl) searchEl.addEventListener('input', (e)=>{ state.q = e.target.value; renderProducts(); });
+
+  // Price filters
+  function syncPrice(){
+    state.minPrice = minPriceEl.value? Number(minPriceEl.value): null;
+    state.maxPrice = maxPriceEl.value? Number(maxPriceEl.value): null;
+    renderProducts();
+  }
+  minPriceEl.addEventListener('input', syncPrice);
+  maxPriceEl.addEventListener('input', syncPrice);
+  clearPriceEl.addEventListener('click', ()=>{ minPriceEl.value=''; maxPriceEl.value=''; syncPrice(); });
+
+  // Sorting
+  sortByEl.addEventListener('change', (e)=>{ state.sortBy = e.target.value; renderProducts(); });
+
+  
+  // Cart controls
+  document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+    if(state.cart.length===0) return alert('Tu carrito está vacío.');
+
+    // Componer mensaje del pedido
+    const subtotal = state.cart.reduce((a,b)=>a+b.price*b.qty,0);
+    const count = state.cart.reduce((a,b)=>a+b.qty,0);
+    const discount = count>=3 ? Math.round(subtotal*0.10) : 0;
+    const total = subtotal - discount;
+
+    const lines = [
+      'Hola, vengo de la tienda web.',
+      '',
+      '*Nuevo pedido*',
+      '',
+      ...state.cart.map(it => `• ${it.title} x${it.qty} · $${it.price}`),
+      '',
+      discount ? `Descuento: -$${discount}` : '',
+      '______________',
+      '',
+      `Total: $${total}`,
+    ].filter(Boolean);
+
+    const msg = lines.join('\n');
+
+    // Copiar al portapapeles (fallback: mostrar en alert)
+    try { navigator.clipboard.writeText(msg); } catch(e) {}
+
+    // Abrir WhatsApp (sin número -> selector de contacto)
+    const wa = 'https://wa.me/584126632378?text=' + encodeURIComponent(msg);
+    window.open(wa, '_blank');
+
+    // También limpiar carrito y cerrar
+    state.cart = []; renderCart(); openCart(false);
+  });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') openCart(false); });
+  cartBtn1.addEventListener('click', ()=>openCart(true));
+  cartBtn2.addEventListener('click', ()=>openCart(true));
+
+  // Modal presupuesto
+  quoteBtn.addEventListener('click', ()=>{ quoteModal.classList.remove('hidden'); quoteModal.setAttribute('aria-hidden','false'); });
+  closeQuoteBtn.addEventListener('click', ()=>{ quoteModal.classList.add('hidden'); quoteModal.setAttribute('aria-hidden','true'); });
+  quoteModal.addEventListener('click', (e)=>{ if(e.target===quoteModal){ closeQuoteBtn.click(); }});
+  document.getElementById('quoteForm').addEventListener('submit', (e)=>{ e.preventDefault(); alert('¡Gracias! Te contactaremos pronto.'); closeQuoteBtn.click(); });
+
+  // Contact form
+  document.getElementById('contactForm').addEventListener('submit', (e)=>{ e.preventDefault(); alert('¡Mensaje enviado! Te responderemos por correo.'); });
+
+  // Theme toggle
+  function setTheme(mode){
+    document.documentElement.classList.toggle('dark', mode==='dark');
+    localStorage.setItem('ot-theme', mode);
+    themeToggle.textContent = mode==='dark' ? '☀️' : '🌙';
+  }
+  const saved = localStorage.getItem('ot-theme') || 'light'; setTheme(saved);
+  themeToggle.addEventListener('click', ()=>{
+    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+    setTheme(next);
+  });
+
+  // Render inicial
+  renderProducts();
+  renderBestsellers();
+  renderCart();
+
+  // Estética: barra de scroll + sombra de header
+  const bar = document.getElementById('scrollProgress');
+  const headerEl = document.querySelector('header');
+  function onScroll(){
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight);
+    if (bar) bar.style.transform = `scaleX(${scrolled})`;
+    if (headerEl) headerEl.classList.toggle('scrolled', window.scrollY > 8);
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+</script>
+
+<!-- BEGIN: Product Detail Modal (tabs + carousel) -->
+<div id="productModal" class="modal hidden" aria-hidden="true">
+  <div class="box">
+    <div class="flex items-center justify-between" style="margin-bottom:8px">
+      <div class="flex items-center gap-3">
+        <span id="pmTag" class="badge">Tag</span>
+        <strong id="pmTitle" class="card-title">Título</strong>
+      </div>
+      <button id="pmClose" class="btn small secondary">Cerrar ✖</button>
+    </div>
+    <div id="pmRating" class="muted" style="margin-bottom:6px"></div>
+    <div class="pm-tabs" role="tablist" style="display:flex; gap:.5rem; margin:12px 0;">
+      <button class="pm-tab btn small ghost active" data-tab="desc" role="tab" aria-selected="true">Descripción</button>
+      <button class="pm-tab btn small ghost" data-tab="content" role="tab">Contenido</button>
+      <button class="pm-tab btn small ghost" data-tab="media" role="tab">Medios</button>
+    </div>
+    <div class="pm-panels">
+      <section id="pmPanel-desc" class="pm-panel" role="tabpanel">
+        <p id="pmDesc">Descripción extendida…</p>
+        <ul id="pmBullets" class="list" style="margin-top:10px"></ul>
+      </section>
+      <section id="pmPanel-content" class="pm-panel hidden" role="tabpanel">
+        <ul id="pmContent" class="list"></ul>
+      </section>
+      <section id="pmPanel-reqs" class="pm-panel hidden" role="tabpanel">
+        <ul id="pmReqs" class="list"></ul>
+      </section>
+      <section id="pmPanel-media" class="pm-panel hidden" role="tabpanel">
+        <div class="pm-stage-wrap">
+          <button class="pm-nav pm-prev" aria-label="Anterior" title="Anterior">❮</button>
+          <div id="pmStage" class="pm-stage"></div>
+          <button class="pm-nav pm-next" aria-label="Siguiente" title="Siguiente">❯</button>
+        </div>
+        <div id="pmThumbs" class="pm-thumbs"></div>
+      </section>
+    </div>
+    <div class="line" style="margin:14px 0"></div>
+    <div class="flex items-center justify-between">
+      <div style="font-weight:800;font-size:1.15rem" id="pmPrice">$0</div>
+      <button class="btn" id="pmAdd" data-add-modal="">Añadir 🛒</button>
+    </div>
+  </div>
+</div>
+<!-- END: Product Detail Modal -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- BEGIN: Custom per-product media (3 imágenes + 1 video por producto) + YouTube normalizer -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  // Normaliza enlaces de YouTube a formato /embed/ID (acepta shorts, watch, youtu.be)
+  function toEmbed(url){
+    try{
+      if(!url) return url;
+      // ya viene en embed
+      if(url.includes('/embed/')) return url;
+      // shorts
+      if(url.includes('youtube.com/shorts/')){
+        const id = url.split('youtube.com/shorts/')[1].split(/[?&#]/)[0];
+        return 'https://www.youtube.com/embed/' + id;
+      }
+      // watch?v=
+      if(url.includes('watch?v=')){
+        const id = url.split('watch?v=')[1].split(/[?&#]/)[0];
+        return 'https://www.youtube.com/embed/' + id;
+      }
+      // youtu.be
+      if(url.includes('youtu.be/')){
+        const id = url.split('youtu.be/')[1].split(/[?&#]/)[0];
+        return 'https://www.youtube.com/embed/' + id;
+      }
+      return url;
+    }catch(e){ return url; }
+  }
+
+  const MEDIA_BY_ID = {
+  'boosted-monsters-daily': [
+    { type:'img', src:'./media/boosted-monsters-daily/boosted-monsters-daily-1.png' }
+  ],
+  'pk-arena-system': [
+    { type:'img', src:'./media/pk-arena-system/pk-arena-system-1.jpg' },
+    { type:'img', src:'./media/pk-arena-system/pk-arena-system-2.jpg' },
+    { type:'img', src:'./media/pk-arena-system/pk-arena-system-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'legendary-imbuement': [
+    { type:'img', src:'./media/legendary-imbuement/legendary-imbuement-1.jpg' },
+    { type:'img', src:'./media/legendary-imbuement/legendary-imbuement-2.jpg' },
+    { type:'img', src:'./media/legendary-imbuement/legendary-imbuement-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'guild-system': [
+    { type:'img', src:'./media/guild-system/guild-system-1.jpg' },
+    { type:'img', src:'./media/guild-system/guild-system-2.jpg' },
+    { type:'img', src:'./media/guild-system/guild-system-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'battlepass': [
+    { type:'img', src:'./media/battlepass/battlepass-1.jpg' },
+    { type:'img', src:'./media/battlepass/battlepass-2.jpg' },
+    { type:'img', src:'./media/battlepass/battlepass-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'ot-map-pack': [
+    { type:'img', src:'./media/ot-map-pack/ot-map-pack-1.jpg' },
+    { type:'img', src:'./media/ot-map-pack/ot-map-pack-2.jpg' },
+    { type:'img', src:'./media/ot-map-pack/ot-map-pack-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'quest-pack': [
+    { type:'img', src:'./media/quest-pack/quest-pack-1.jpg' },
+    { type:'img', src:'./media/quest-pack/quest-pack-2.jpg' },
+    { type:'img', src:'./media/quest-pack/quest-pack-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'web-template': [
+    { type:'img', src:'./media/web-template/web-template-1.jpg' },
+    { type:'img', src:'./media/web-template/web-template-2.jpg' },
+    { type:'img', src:'./media/web-template/web-template-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'shop-addon': [
+    { type:'img', src:'./media/shop-addon/shop-addon-1.jpg' },
+    { type:'img', src:'./media/shop-addon/shop-addon-2.jpg' },
+    { type:'img', src:'./media/shop-addon/shop-addon-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'launcher': [
+    { type:'img', src:'./media/launcher/launcher-1.jpg' },
+    { type:'img', src:'./media/launcher/launcher-2.jpg' },
+    { type:'img', src:'./media/launcher/launcher-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'tooling-bundle': [
+    { type:'img', src:'./media/tooling-bundle/tooling-bundle-1.jpg' },
+    { type:'img', src:'./media/tooling-bundle/tooling-bundle-2.jpg' },
+    { type:'img', src:'./media/tooling-bundle/tooling-bundle-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'full-setup': [
+    { type:'img', src:'./media/full-setup/full-setup-1.jpg' },
+    { type:'img', src:'./media/full-setup/full-setup-2.jpg' },
+    { type:'img', src:'./media/full-setup/full-setup-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'performance-audit': [
+    { type:'img', src:'./media/performance-audit/performance-audit-1.jpg' },
+    { type:'img', src:'./media/performance-audit/performance-audit-2.jpg' },
+    { type:'img', src:'./media/performance-audit/performance-audit-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'addon-pack': [
+    { type:'img', src:'./media/addon-pack/addon-pack-1.jpg' },
+    { type:'img', src:'./media/addon-pack/addon-pack-2.jpg' },
+    { type:'img', src:'./media/addon-pack/addon-pack-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'mount-pack': [
+    { type:'img', src:'./media/mount-pack/mount-pack-1.jpg' },
+    { type:'img', src:'./media/mount-pack/mount-pack-2.jpg' },
+    { type:'img', src:'./media/mount-pack/mount-pack-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ],
+  'vip-days': [
+    { type:'img', src:'./media/vip-days/vip-days-1.jpg' },
+    { type:'img', src:'./media/vip-days/vip-days-2.jpg' },
+    { type:'img', src:'./media/vip-days/vip-days-3.jpg' },
+    { type:'yt',  src:'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' }
+  ]
+};
+window.MEDIA_BY_ID = MEDIA_BY_ID;
+
+
+  function ensureFour(mediaArr, seed){
+    const out = Array.isArray(mediaArr) ? mediaArr.slice(0,4) : [];
+    // Normaliza yt -> embed
+    for(let i=0;i<out.length;i++){
+      const m = out[i];
+      if(m && (m.type==='yt' || m.type==='iframe')){
+        m.src = toEmbed(m.src || '');
+      }
+    }
+    return out.slice(0,4);
+  }
+
+  try{
+    var P = (window.PRODUCTS || []);
+    P.forEach(function(p, idx){
+      const seed = encodeURIComponent(String(p.id || idx));
+      const custom = MEDIA_BY_ID[p.id];
+      if(custom){
+      // lock to prevent any fallback from overriding this media
+      const locked = ensureFour(custom, seed); locked._locked = true; p.media = locked; 
+      if (!p.img) { 
+        const firstImg = locked.find(m => m && m.type === 'img'); 
+        if (firstImg && firstImg.src) p.img = firstImg.src; 
+      }
+    }
+      else {
+        p.media = [];
+      }
+
+      if(!Array.isArray(p.content) || p.content.length===0){
+        p.content = ['README y guía rápida', 'Código modular con ejemplo', 'Soporte básico incluido'];
+      }
+      if(!Array.isArray(p.reqs) || p.reqs.length===0){
+        var tag = (p.tag ? ('Compatible con '+p.tag) : 'Requiere TFS 1.4+');
+        p.reqs = [tag];
+      }
+    });
+    if (typeof renderProducts === 'function') renderProducts();
+  }catch(err){
+    console.error('Media injection error:', err);
+  }
+});
+</script>
+<!-- END: Custom per-product media + YouTube normalizer -->
+
+
+<!-- BEGIN: Modal Tabs + Carousel JS (robust+autoplay+remember) -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const productModal = document.getElementById('productModal');
+  if(!productModal) return;
+
+  const pmClose   = document.getElementById('pmClose');
+  const pmTitle   = document.getElementById('pmTitle');
+  const pmTag     = document.getElementById('pmTag');
+  const pmRating  = document.getElementById('pmRating');
+  const pmDesc    = document.getElementById('pmDesc');
+  const pmBullets = document.getElementById('pmBullets');
+  const pmContent = document.getElementById('pmContent');
+  const pmReqs    = document.getElementById('pmReqs');
+  const pmPrice   = document.getElementById('pmPrice');
+  const pmAdd     = document.getElementById('pmAdd');
+  const pmStage   = document.getElementById('pmStage');
+  const pmThumbs  = document.getElementById('pmThumbs');
+  const pmStageWrap = document.querySelector('.pm-stage-wrap');
+
+  productModal.style.zIndex = '99999';
+
+  let _media = [];
+  let _slide = 0;
+  let _currentProductId = null;
+
+  // --- autoplay ---
+  let _autoTimer = null;
+  const AUTO_MS = 4000;
+  function startAuto(){
+    stopAuto();
+    if(document.querySelector('.pm-tab.active')?.dataset.tab !== 'media') return;
+    if(_media.length <= 1) return;
+    _autoTimer = setInterval(function(){ setSlide(_slide+1); }, AUTO_MS);
+  }
+  function stopAuto(){
+    if(_autoTimer){ clearInterval(_autoTimer); _autoTimer = null; }
+  }
+
+  function getProducts(){
+    try{
+      if(typeof window.PRODUCTS !== 'undefined' && Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
+      if(typeof PRODUCTS !== 'undefined' && Array.isArray(PRODUCTS)) return PRODUCTS;
+      if(typeof window.__PRODUCTS__ !== 'undefined' && Array.isArray(window.__PRODUCTS__)) return window.__PRODUCTS__;
+    }catch(e){}
+    return [];
+  }
+
+  // remember last tab per product
+  function setActiveTab(name){
+    document.querySelectorAll('.pm-tab').forEach(function(b){
+      const is = b.dataset.tab === name;
+      b.classList.toggle('active', is);
+      b.setAttribute('aria-selected', String(is));
+    });
+    document.querySelectorAll('.pm-panel').forEach(function(p){
+      p.classList.toggle('hidden', !p.id.endsWith(name));
+    });
+    // save preference
+    if(_currentProductId){
+      try{ localStorage.setItem('pmTab:'+_currentProductId, name); }catch(e){}
+    }
+    // autoplay only on media
+    if(name==='media') startAuto(); else stopAuto();
+  }
+
+  function renderStage(item){
+    if(!item){ pmStage.innerHTML = ''; return; }
+    const type = item.type || 'img';
+    const src = item.src;
+    if(type==='img'){
+      pmStage.innerHTML = '<img src="'+src+'" alt="media">';
+    } else if(type==='yt' || type==='iframe'){
+      pmStage.innerHTML = '<iframe src="'+src+'" title="video" allowfullscreen frameborder="0"></iframe>';
+    } else if(type==='video'){
+      pmStage.innerHTML = '<video src="'+src+'" controls></video>';
+    }
+  }
+
+  function setSlide(i){
+    if(!_media.length) return;
+    _slide = (i + _media.length) % _media.length;
+    renderStage(_media[_slide]);
+    pmThumbs.querySelectorAll('.pm-thumb').forEach(function(t,idx){
+      t.classList.toggle('active', idx===_slide);
+    });
+  }
+
+  function buildThumb(item, idx){
+    if(item.type==='img' || !item.type){
+      return '<button class="pm-thumb'+(idx===0?' active':'')+'" data-goto="'+idx+'" type="button">'+
+               '<img src="'+item.src+'" alt="thumb '+(idx+1)+'">'+
+             '</button>';
+    } else if(item.type==='video'){
+      return '<button class="pm-thumb'+(idx===0?' active':'')+'" data-goto="'+idx+'" type="button">'+
+               '<div class="icon">🎬 Video</div>'+
+             '</button>';
+    } else {
+      return '<button class="pm-thumb'+(idx===0?' active':'')+'" data-goto="'+idx+'" type="button">'+
+               '<div class="icon">▶︎ YouTube</div>'+
+             '</button>';
+    }
+  }
+
+  function showModal(){
+    productModal.classList.remove('hidden');
+    productModal.setAttribute('aria-hidden','false');
+    productModal.style.display = 'flex';
+  }
+  function hideModal(){
+    productModal.classList.add('hidden');
+    productModal.setAttribute('aria-hidden','true');
+    productModal.style.display = 'none';
+    stopAuto();
+  }
+
+  function openProductModal(id){
+    try{
+      const P = getProducts();
+      const p = P.find(function(x){ return String(x.id)===String(id); });
+      
+      
+      // === FORCE MEDIA: solo lo declarado en MEDIA_BY_ID ===
+      try {
+        const MBI = (window.MEDIA_BY_ID || {});
+        p.media = Array.isArray(MBI[p.id]) ? MBI[p.id] : [];
+      } catch(e) { console.error('FORCE MEDIA error', e); }
+
+// --- safety: if product has no media configured, leave it empty and show placeholder ---
+      try{
+        if((!Array.isArray(p.media) || p.media.length === 0)) {
+          p.media = [];
+        }
+      }catch(_e){}
+_currentProductId = id;
+      if(!p){
+        pmTitle.textContent = 'Producto no encontrado';
+        pmTag.textContent   = '—';
+        pmRating.textContent = ' (—) · 0 ventas';
+        pmPrice.textContent  = '$0';
+        pmDesc.textContent   = 'No se encontró un producto con id: '+id;
+        pmBullets.innerHTML  = '';
+        pmContent.innerHTML  = '';
+        pmReqs.innerHTML     = '';
+        _media = [];
+        pmThumbs.innerHTML   = '<div class="muted">Sin medios</div>';
+        setActiveTab('desc');
+        showModal();
+        return;
+      }
+      pmTitle.textContent = p.title || '';
+      pmTag.textContent   = p.tag || '—';
+      var ratingNum = (p.rating != null) ? p.rating : '—';
+      var soldNum   = (p.sold != null) ? p.sold : 0;
+      var stars = '';
+      pmRating.innerHTML = '';
+      var priceTxt = (typeof window.format === 'function') ? window.format(p.price) : ('$'+(p.price||0));
+      pmPrice.textContent = priceTxt;
+      pmAdd.setAttribute('data-add-modal', p.id);
+
+      pmDesc.textContent  = p.longDesc || p.desc || '';
+
+      pmBullets.innerHTML = '';
+      (p.bullets || ['Entrega inmediata','Archivo .zip con README','Soporte básico incluido']).forEach(function(li){
+        pmBullets.insertAdjacentHTML('beforeend','<li>'+li+'</li>');
+      });
+
+      pmContent.innerHTML = '';
+      (p.content || []).forEach(function(li){
+        pmContent.insertAdjacentHTML('beforeend','<li>'+li+'</li>');
+      });
+
+      pmReqs.innerHTML = '';
+      (p.reqs || (p.tag ? ['Compatible con '+p.tag] : [])).forEach(function(li){
+        pmReqs.insertAdjacentHTML('beforeend','<li>'+li+'</li>');
+      });
+
+      _media = Array.isArray(p.media) ? p.media.slice() : [];
+      pmThumbs.innerHTML = _media.length ? _media.map(function(m,idx){ return buildThumb(m,idx); }).join('') : '<div class="muted">Sin medios</div>';
+      setSlide(0);
+
+      // restore last tab for this product, default to 'desc'
+      let last = null;
+      try{ last = localStorage.getItem('pmTab:'+_currentProductId); }catch(e){}
+      setActiveTab(last || 'desc');
+
+      showModal();
+    }catch(err){
+      console.error('openProductModal error', err);
+    }
+  }
+  window.openProductModal = openProductModal;
+
+  function closeProductModal(){
+    hideModal();
+    pmStage.innerHTML = '';
+    pmThumbs.innerHTML = '';
+    _media = [];
+    _slide = 0;
+    _currentProductId = null;
+  }
+
+  // ensure buttons are type=button
+  document.querySelectorAll('[data-view]').forEach(function(el){
+    if(el.tagName === 'BUTTON' && !el.getAttribute('type')) el.setAttribute('type','button');
+  });
+
+  pmClose && pmClose.addEventListener('click', closeProductModal);
+  productModal.addEventListener('click', function(e){ if(e.target===productModal) closeProductModal(); });
+
+  document.addEventListener('keydown', function(e){
+    if(productModal.classList.contains('hidden')) return;
+    if(e.key==='Escape') closeProductModal();
+    if(e.key==='ArrowLeft')  setSlide(_slide-1);
+    if(e.key==='ArrowRight') setSlide(_slide+1);
+  });
+
+  // Tabs
+  document.addEventListener('click', function(e){
+    const t = e.target.closest('.pm-tab');
+    if(t) setActiveTab(t.dataset.tab);
+  });
+
+  // Carrusel y thumbs
+  document.addEventListener('click', function(e){
+    const prev = e.target.closest('.pm-prev');
+    const next = e.target.closest('.pm-next');
+    const th   = e.target.closest('.pm-thumb');
+    if(prev) setSlide(_slide-1);
+    if(next) setSlide(_slide+1);
+    if(th)   setSlide(parseInt(th.dataset.goto,10)||0);
+  });
+
+  // Abrir modal desde tarjetas “Ver”
+  document.addEventListener('click', function(e){
+    const trigger = e.target.closest('[data-view]');
+    if(trigger){
+      const id = trigger.getAttribute('data-view');
+      openProductModal(id);
+      e.preventDefault();
+    }
+  });
+
+  // Añadir desde modal
+  document.addEventListener('click', function(e){
+    const addBtn = e.target.closest('[data-add-modal]');
+    if(addBtn && typeof window.addToCart === 'function'){
+      window.addToCart(addBtn.getAttribute('data-add-modal'));
+      e.preventDefault();
+    }
+  });
+
+  // Pause autoplay on hover of stage area
+  if(pmStageWrap){
+    pmStageWrap.addEventListener('mouseenter', stopAuto);
+    pmStageWrap.addEventListener('mouseleave', startAuto);
+  }
+});
+</script>
+<!-- END: Modal Tabs + Carousel JS (robust+autoplay+remember) -->
+
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  (function(){
+    const form = document.getElementById('quoteForm');
+    if(!form) return;
+
+    // 1) Método SEGURO (recomendado): usa tu Worker
+    const WORKER_URL = 'https://TU-WORKER.workers.dev'; // <-- reemplaza con tu URL real
+
+    // 2) Método FÁCIL (no recomendado): pegar el webhook directo de Discord (expuesto)
+    const DIRECT_WEBHOOK_URL = 'https://discord.com/api/webhooks/1417901135343124582/py4nSllznmb-9_m6gfRgQD_Qz1ha8FFwzGbkpMGYdVqXgq9-fOJTH6LRRyLNRvw8_J1O'; // <-- si lo usas, pega aquí tu webhook completo
+
+    // Honeypot + rate limit client-side
+    const HONEYPOT_NAME = 'website';
+    const hp = document.createElement('input');
+    hp.type = 'text'; hp.name = HONEYPOT_NAME; hp.autocomplete = 'off'; hp.tabIndex = -1;
+    hp.style.position = 'absolute'; hp.style.left = '-9999px'; form.appendChild(hp);
+    function tooSoon(){
+      const key = 'quote:last'; const last = Number(localStorage.getItem(key)||0);
+      const now = Date.now(); if (now - last < 60000) return true; localStorage.setItem(key, String(now)); return false;
+    }
+
+    async function sendViaWorker(payload){
+      const resp = await fetch(WORKER_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+      const json = await resp.json().catch(()=>({}));
+      if(!resp.ok || json.ok !== true) throw new Error(json.error || 'worker_error');
+    }
+    async function sendDirect(payload){
+      const resp = await fetch(DIRECT_WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+      if(!resp.ok) throw new Error('discord_error');
+    }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const status = document.getElementById('netStatus');
+      status.className=''; status.textContent='';
+
+      if (tooSoon()) { alert('Espera unos segundos antes de enviar otra solicitud.'); return; }
+      if (form[HONEYPOT_NAME].value) return; // bot
+
+      const name = form.name.value.trim();
+      const workType = form.workType.value;
+      const tfs = form.tfs.value;
+      const description = form.description.value.trim();
+      if(!name || !workType || !tfs || !description){ alert('Completa todos los campos.'); return; }
+
+      // Embed payload (funciona para Worker o directo)
+      const embedPayload = {
+        username: 'TibiaSolutions — Cotizaciones',
+        embeds: [{
+          title: '📩 Nueva solicitud de cotización',
+          color: 0x7c3aed,
+          fields: [
+            { name: '👤 Nombre', value: name || '—', inline: true },
+            { name: '⚒️ Tipo de trabajo', value: workType || '—', inline: true },
+            { name: '🧩 TFS', value: tfs || '—', inline: true },
+            { name: '📝 Descripción', value: description || '—' }
+          ],
+          footer: { text: 'tibiasolutions.site' },
+          timestamp: new Date().toISOString()
+        }]
+      };
+
+      try {
+        if (WORKER_URL && WORKER_URL.includes('.workers.dev') && !WORKER_URL.includes('TU-WORKER')) {
+          await sendViaWorker(embedPayload);
+        } else if (DIRECT_WEBHOOK_URL && DIRECT_WEBHOOK_URL.startsWith('https://discord.com/api/webhooks')) {
+          await sendDirect(embedPayload);
+        } else {
+          throw new Error('Configura WORKER_URL o DIRECT_WEBHOOK_URL');
+        }
+        alert('¡Gracias! Recibí tu solicitud por Discord 👌');
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        status.className='error';
+        status.textContent='No pude enviar la solicitud. Revisa la configuración (WORKER_URL/DIRECT_WEBHOOK_URL) o inténtalo más tarde.';
+        alert('No pude enviar la solicitud. Intenta nuevamente más tarde.');
+      }
+    });
+  })();
+</script>
+
+<!-- Cotiza modal elements -->
+<button class="cotiza-fab" id="cotizaFab" aria-haspopup="dialog" aria-controls="cotizaOverlay">💬 Cotiza un proyecto</button>
+<div class="cotiza-overlay" id="cotizaOverlay" role="dialog" aria-modal="true" aria-labelledby="cotizaTitle">
+  <div class="cotiza-modal">
+    <div class="cotiza-modal-header">
+      <h3 id="cotizaTitle">Cotiza tu proyecto</h3>
+      <button class="cotiza-close" id="cotizaClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="cotiza-modal-body">
+  <iframe id="cotizaFrame" title="Cotiza tu proyecto"></iframe>
+</div>
+</div>
+</div>
+
+<script>
+// === Cotiza modal logic ===
+(function(){
+  const overlay = document.getElementById('cotizaOverlay');
+  const openBtn = document.getElementById('cotizaFab');
+  const closeBtn = document.getElementById('cotizaClose');
+  const frame   = document.getElementById('cotizaFrame');
+  let loaded = false;
+
+  function openModal(){
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    if(!loaded){
+      frame.src = './cotiza.html'; // lazy load
+      loaded = true;
+    }
+    // focus close for accessibility
+    setTimeout(()=> closeBtn.focus(), 0);
+  }
+  function closeModal(){
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  openBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  overlay?.addEventListener('click', (e)=>{
+    if(e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape' && overlay.style.display === 'flex') closeModal();
+  });
+})();
+</script>
+</body>
+</html>

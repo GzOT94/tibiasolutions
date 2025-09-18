@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cotiza tu proyecto — Verificación de Discord</title>
+<meta name="description" content="Formulario de cotización con verificación de usuario de Discord vía Worker." />
+<style>
+  :root{
+    --bg:#0e0a1a;--card:#171329;--muted:#c4bfe0;--text:#faf7ff;--sub:#c4bfe0;
+    --brand:#7c3aed;--brand-2:#f472b6;--border:rgba(244,114,182,.22);--pill:#120e22;
+    --ok:#35c48b;--warn:#f59e0b;--err:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+  .container{max-width:960px;margin:0 auto;padding:18px}
+  .card{border:1px solid var(--border);border-radius:18px;box-shadow:0 14px 40px rgba(8,6,20,.35);
+        background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.00));}
+  .card-content{padding:16px;color:var(--sub)}
+  h1,h2{color:var(--text);margin:0 0 6px}
+  .muted{color:var(--sub)}
+  .btn{padding:.65rem .9rem;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+       background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#fff;font-weight:700;cursor:pointer}
+  .btn.secondary{background:rgba(255,255,255,.06);color:var(--text);border-color:rgba(124,58,237,.35)}
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .row{display:grid;gap:12px;margin:10px 0}
+  .row.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-width: 900px){ .row.cols-3,.row.cols-2{grid-template-columns:1fr} }
+  label{display:block;font-weight:700;margin-bottom:6px;color:#eae4ff}
+  .field, select, textarea{width:100%;padding:.7rem .8rem;border-radius:12px;border:1px solid rgba(124,58,237,.28);
+    background:rgba(255,255,255,.05);color:var(--text);}
+  .hint{margin:.3rem 0 0 0;font-size:.88rem;color:#c4bfe0}
+  .inline{display:flex;align-items:center;gap:.5rem}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+  .pill{display:inline-flex;gap:.4rem;align-items:center;border:1px solid var(--border);background:var(--pill);
+        padding:.35rem .6rem;border-radius:999px;font-size:.78rem;color:#ddd}
+  .toast{position:fixed;right:16px;bottom:16px;min-width:220px;padding:.7rem .9rem;border:1px solid rgba(255,255,255,.14);
+         background:#10101a;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);
+         transition:all .25s ease;color:#fff;z-index:9999}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .status{margin:.4rem 0 0 0; font-size:.92rem}
+  .status.ok{color:var(--ok)} .status.warn{color:var(--warn)} .status.err{color:var(--err)}
+  .counter{font-size:.85rem;opacity:.8;float:right}
+  .terms{font-size:.95rem}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.25rem .55rem;font-size:.8rem}
+  .chip.ok{color:var(--ok);border-color:rgba(53,196,139,.45)}
+  .chip.err{color:var(--err);border-color:rgba(239,68,68,.45)}
+  .chip.warn{color:var(--warn);border-color:rgba(245,158,11,.45)}
+  .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+  <main class="container">
+    <header style="margin:4px 0 14px 0">
+<h1>Cotiza tu proyecto</h1>
+</header>
+
+    <section class="card" id="quote-section">
+      <div class="card-content">
+        <form id="quoteForm" autocomplete="on" novalidate>
+          <div class="row cols-3">
+            <div>
+              <label for="name">Tu nombre</label>
+              <input class="field" id="name" name="name" type="text" placeholder="Juan Pérez" required minlength="2">
+            </div>
+            <div>
+              <label for="workType">Tipo de trabajo</label>
+<select class="field" id="workType" name="workType" required>
+  <option value="">Selecciona…</option>
+  <option value="scripts">Scripts</option>
+  <option value="mapas">Mapas</option>
+  <option value="website">Website</option>
+  <option value="launcher">Launcher</option>
+  <option value="herramientas">Herramientas</option>
+  <option value="servicios">Servicios</option>
+  <option value="datapack_otros">DataPack y otros</option>
+</select>
+            </div>
+            <div>
+              <label for="tfs">Versión (TFS)</label>
+<select class="field" id="tfs" name="tfs" required>
+  <option value="">Selecciona…</option>
+  <option value="tfs-0.4">TFS 0.4</option>
+  <option value="tfs-1.0-1.2">TFS 1.0/1.2</option>
+  <option value="tfs-1.3">TFS 1.3</option>
+  <option value="canary-1.4+">TFS (Canary 1.4+)</option>
+  <option value="crystal-server">TFS (Crystal Server)</option>
+  <option value="otx">OTX</option>
+  <option value="otro">No aplica / Otro</option>
+</select>
+            </div>
+          </div>
+
+          <div class="row cols-2">
+            <div>
+              <label for="budget">Presupuesto estimado (USD)</label>
+              <input class="field" id="budget" name="budget" type="number" min="10" step="1" placeholder="Ej. 50">
+              <p class="hint">Opcional. Sirve para orientarme al proponerte una solución.</p>
+            </div>
+            <div>
+              <label for="timeline">¿Para cuándo lo necesitas?</label>
+              <select class="field" id="timeline" name="timeline">
+                <option value="">Flexible</option>
+                <option>Urgente (esta semana)</option>
+                <option>1–2 semanas</option>
+                <option>~1 mes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="description">Descripción</label>
+              <textarea class="field" id="description" name="description" rows="5" maxlength="4000"
+                placeholder="Cuéntame brevemente qué necesitas… Incluye versión, comandos, checks, condiciones, ejemplos de uso, etc."
+                required></textarea>
+              <div class="inline">
+                <p class="hint">Mientras más detalles des, mejor estimación puedo darte.</p>
+                <span class="counter" id="descCounter">0/4000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row cols-2" id="contactRow">
+            <div>
+              <label for="contactMethod">¿Cómo prefieres que te contacte?</label>
+              <select class="field" id="contactMethod" name="contactMethod" required>
+                <option value="">Selecciona…</option>
+                <option value="telefono">Teléfono</option>
+                <option value="correo">Correo</option>
+                <option value="discord">Usuario de Discord</option>
+              </select>
+            </div>
+            <div>
+              <label for="contactValue" id="contactValueLabel">Dato de contacto</label>
+              <input class="field" id="contactValue" name="contactValue" type="text"
+                     placeholder="Selecciona un método de contacto" required style="display:none">
+              <div id="discordVerifyBox" class="inline" style="display:none !important;margin-top:6px">
+                <span id="discordVerifyChip" class="chip warn"><span class="spinner" id="discordSpinner" style="display:none"></span><span id="discordVerifyText">Sin verificar</span></span>
+                <button type="button" class="btn secondary" id="discordVerifyBtn" style="padding:.45rem .6rem">Verificar</button>
+              </div>
+              <p class="hint" id="discordHint" style="display:none">
+                Formatos aceptados: <code>@usuario</code>, <code>nombre#1234</code> (legado), <code>&lt;@123456789012345678&gt;</code> o solo el <strong>ID</strong> numérico.
+              </p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="inline terms">
+              <input type="checkbox" id="consent" required>
+              Acepto que me contactes con la propuesta.
+            </label>
+            <div id="netStatus" class="status" aria-live="polite"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn secondary" type="reset">Limpiar</button>
+            <button class="btn" id="submitBtn" type="submit">Enviar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const form = document.getElementById('quoteForm');
+  const btn  = document.getElementById('submitBtn');
+  const toast = document.getElementById('toast');
+  const status = document.getElementById('netStatus');
+  const methodSelect = document.getElementById('contactMethod');
+  const valueInput  = document.getElementById('contactValue');
+  const valueLabel  = document.getElementById('contactValueLabel');
+  const desc = document.getElementById('description');
+  const counter = document.getElementById('descCounter');
+
+  // Discord verify UI
+  const verifyBox = document.getElementById('discordVerifyBox');
+  const verifyBtn = document.getElementById('discordVerifyBtn');
+  const verifyChip= document.getElementById('discordVerifyChip');
+  const verifyText= document.getElementById('discordVerifyText');
+  const spinner   = document.getElementById('discordSpinner');
+  const discordHint = document.getElementById('discordHint');
+
+  // === CONFIGURA TU ENDPOINT AQUÍ ===
+  // Worker/Server que reenvía al webhook de Discord (para ENVIAR solicitudes)
+  const WORKER_URL = "https://TU-WORKER.workers.dev"; // <-- reemplaza
+  // Webhook directo (fallback). No recomendado en producción.
+  const DIRECT_WEBHOOK_URL = "https://discord.com/api/webhooks/1417901135343124582/py4nSllznmb-9_m6gfRgQD_Qz1ha8FFwzGbkpMGYdVqXgq9-fOJTH6LRRyLNRvw8_J1O"; // <-- opcional
+  // Ruta del Worker para verificar usuarios de Discord
+  const DISCORD_CHECK_URL = (WORKER_URL ? WORKER_URL.replace(/\/$/,'') + "/check-discord" : ""); // p. ej. https://TU-WORKER.workers.dev/check-discord
+
+  // Anti-spam (honeypot + rate limit local)
+  const HONEYPOT_NAME = "website";
+  const hp = document.createElement('input');
+  hp.type = 'text'; hp.name = HONEYPOT_NAME; hp.autocomplete='off'; hp.tabIndex=-1;
+  hp.style.position='absolute'; hp.style.left='-9999px'; form.appendChild(hp);
+  function tooSoon(){
+    try{
+      const key='quote:last'; const last=Number(localStorage.getItem(key)||0);
+      const now=Date.now(); if(now-last<60000) return true;
+      localStorage.setItem(key,String(now)); return false;
+    }catch(e){ return false; }
+  }
+
+  const methodConfig = {
+    telefono: { type:'tel', placeholder:'Tu número (ej. +51 999 999 999)', label:'Teléfono', pattern:'^\\+?[0-9\\s\\-().]{6,}$' },
+    correo:   { type:'email', placeholder:'tu@correo.com',                label:'Correo' },
+    discord:  { type:'text', placeholder:'@usuario, nombre#1234 o ID',   label:'Discord' }
+  };
+
+  function updateCounter(){
+    counter.textContent = (desc.value.length || 0) + '/4000';
+  }
+  desc.addEventListener('input', updateCounter); updateCounter();
+
+  let discordVerified = false;
+  let discordVerifiedInfo = null;
+  let verifyTimer = null;
+
+  function resetDiscordVerifyUI(){
+    discordVerified = false; discordVerifiedInfo = null;
+    verifyText.textContent = 'Sin verificar';
+    verifyChip.className = 'chip warn';
+    spinner.style.display = 'none';
+  }
+  function setDiscordVerifyState(state, text){
+    // state: 'ok' | 'err' | 'warn' | 'loading'
+    if(state==='loading'){ spinner.style.display='inline-block'; verifyChip.className='chip warn'; verifyText.textContent='Verificando…'; return; }
+    spinner.style.display='none';
+    verifyChip.className = 'chip ' + (state==='ok' ? 'ok' : state==='err' ? 'err' : 'warn');
+    verifyText.textContent = text || (state==='ok' ? 'Verificado' : state==='err' ? 'No encontrado' : 'Sin verificar');
+  }
+
+  function updateContactField() {
+    const opt = methodSelect.value;
+    if (!opt) {
+      valueInput.style.display = 'none';
+      valueInput.required = false;
+      valueInput.value = '';
+      valueInput.removeAttribute('pattern');
+      valueInput.type='text';
+      verifyBox.style.display='none';
+      discordHint.style.display='none';
+      resetDiscordVerifyUI();
+      return;
+    }
+    const cfg = methodConfig[opt];
+    valueInput.type = cfg.type;
+    valueInput.placeholder = cfg.placeholder;
+    valueInput.style.display = '';
+    valueInput.required = true;
+    valueLabel.textContent = 'Dato de contacto (' + cfg.label + ')';
+    if (cfg.pattern) valueInput.setAttribute('pattern', cfg.pattern); else valueInput.removeAttribute('pattern');
+    if (cfg.type === 'tel') valueInput.setAttribute('inputmode', 'tel'); else valueInput.removeAttribute('inputmode');
+
+    if(opt === 'discord'){
+      verifyBox && (verifyBox.style.display='none'); discordHint && (discordHint.style.display='none'); resetDiscordVerifyUI();} else {
+      verifyBox.style.display='none';
+      discordHint.style.display='none';
+      resetDiscordVerifyUI();
+    }
+  }
+  methodSelect.addEventListener('change', updateContactField);
+  updateContactField();
+
+  function showToast(text, kind='ok'){
+    toast.textContent = text;
+    toast.style.borderColor = kind==='ok' ? 'rgba(62,207,142,.45)' : (kind==='warn' ? 'rgba(245,158,11,.45)' : 'rgba(255,93,93,.45)');
+    toast.style.boxShadow = kind==='ok' ? '0 15px 50px rgba(62,207,142,.15)' : (kind==='warn' ? '0 15px 50px rgba(245,158,11,.15)' : '0 15px 50px rgba(255,93,93,.15)');
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 3000);
+  }
+  function setStatus(msg, cls){ status.textContent = msg||''; status.className = 'status ' + (cls||''); }
+  function disableForm(disabled){
+    [...form.elements].forEach(el => el.disabled = disabled);
+    btn.textContent = disabled ? 'Enviando…' : 'Enviar';
+  }
+
+  // ====== Verificación de Discord (vía Worker) ======
+  function parseDiscordValue(val){
+    val = (val||'').trim();
+    // mention <@123> o <@!123>
+    const mention = val.match(/^<@!?(\d{17,20})>$/);
+    if(mention) return { kind:'id', id: mention[1] };
+    // ID numérico
+    const idOnly = val.match(/^(\d{17,20})$/);
+    if(idOnly) return { kind:'id', id: idOnly[1] };
+    // legacy username#1234
+    const legacy = val.match(/^(.{2,32})#(\d{4})$/);
+    if(legacy) return { kind:'legacy', username: legacy[1], discrim: legacy[2] };
+    // @handle o handle
+    const handle = val.replace(/^@/, '');
+    if(/^[a-z0-9._]{2,32}$/i.test(handle)) return { kind:'handle', handle };
+    return { kind:'unknown' };
+  }
+
+  async function verifyDiscord(value){
+    if(!value){ resetDiscordVerifyUI(); return; }
+    setDiscordVerifyState('loading', 'Verificando…');
+    discordVerified = false; discordVerifiedInfo = null;
+
+    const parsed = parseDiscordValue(value);
+    try{
+      if(!DISCORD_CHECK_URL){
+        // Sin Worker: solo validación de formato
+        if(parsed.kind==='id' || parsed.kind==='handle' || parsed.kind==='legacy'){
+          setDiscordVerifyState('warn', 'Formato válido (no verificado)');
+          return;
+        } else {
+          setDiscordVerifyState('err', 'Formato inválido');
+          return;
+        }
+      }
+
+      const resp = await fetch(DISCORD_CHECK_URL, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ value })
+      });
+      const data = await resp.json();
+      if(!resp.ok || !data || data.ok !== true){
+        throw new Error(data?.error || 'verify_failed');
+      }
+
+      if(data.verified){
+        discordVerified = true;
+        discordVerifiedInfo = data.user || { id: data.id, username: data.username, global_name: data.global_name };
+        const label = [discordVerifiedInfo?.global_name || discordVerifiedInfo?.username || 'Usuario', '#', (discordVerifiedInfo?.discriminator||'')].join('').replace(/#$/,'');
+        setDiscordVerifyState('ok', 'Verificado: ' + label);
+      }else{
+        discordVerified = false;
+        setDiscordVerifyState('err', data.reason || 'No encontrado');
+      }
+    }catch(err){
+      console.error(err);
+      setDiscordVerifyState('err', 'Error al verificar');
+    }
+  }
+
+  function debounceVerify(){
+    clearTimeout(verifyTimer);
+    verifyTimer = setTimeout(()=> verifyDiscord(valueInput.value), 600);
+  }
+
+  verifyBtn?.addEventListener('click', ()=> verifyDiscord(valueInput.value));
+  valueInput.addEventListener('input', ()=>{
+    if(methodSelect.value==='discord') debounceVerify();
+  });
+  valueInput.addEventListener('blur', ()=>{
+    if(methodSelect.value==='discord') verifyDiscord(valueInput.value);
+  });
+
+  // ===== Envío del formulario =====
+  async function sendViaWorker(payload){
+    if(!WORKER_URL){ throw new Error('worker_not_configured'); }
+    const resp = await fetch(WORKER_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    const json = await resp.json().catch(()=>({}));
+    if(!resp.ok || json.ok !== true) throw new Error(json.error || 'worker_error');
+  }
+  async function sendDirect(payload){
+    if(!DIRECT_WEBHOOK_URL){ throw new Error('webhook_not_configured'); }
+    const resp = await fetch(DIRECT_WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    if(!resp.ok) throw new Error('discord_error');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus('', '');
+
+    if (form[HONEYPOT_NAME].value) return; // bot
+
+    if(!form.reportValidity()){ setStatus('Revisa los campos marcados en rojo.', 'err'); return; }
+
+    const name        = form.name.value.trim();
+    const workType    = form.workType.value;
+    const tfs         = form.tfs.value;
+    const description = form.description.value.trim();
+    const budget      = form.budget.value ? ('$' + Number(form.budget.value)) : '—';
+    const timeline    = form.timeline.value || 'Flexible';
+    const contactMethod = methodSelect.value;
+    const contactValue  = valueInput.value.trim();
+    const contactLabel  = methodConfig[contactMethod]?.label || 'Contacto';
+
+    // (Verificación de Discord deshabilitada)
+
+    const embedPayload = {
+      title: "Nueva solicitud de cotización",
+      color: 0x6ea8fe,
+      timestamp: new Date().toISOString(),
+      fields: [
+        { name: '👤 Nombre', value: name || '—', inline: true },
+        { name: '⚒️ Tipo de trabajo', value: workType || '—', inline: true },
+        { name: '🧩 TFS', value: tfs || '—', inline: true },
+        { name: '💰 Presupuesto', value: budget, inline: true },
+        { name: '⏱️ Timeline', value: timeline, inline: true },
+        { name: '📬 Contacto', value: `${contactLabel}: ${contactValue || '—'}`, inline: false },
+        { name: '📝 Descripción', value: description || '—' }
+      ]
+    };
+
+    // Adjuntamos info verificada del usuario si aplica
+    if(contactMethod === 'discord' && discordVerified && discordVerifiedInfo){
+      embedPayload.fields.push({
+        name: '✅ Discord verificado',
+        value: `ID: ${discordVerifiedInfo.id || '—'}\nUsuario: ${discordVerifiedInfo.global_name || discordVerifiedInfo.username || '—'}`,
+        inline: false
+      });
+    }
+
+    const payload = { content: '🛎️ Nueva solicitud recibida', embeds: [embedPayload] };
+
+    try{
+      disableForm(true);
+      setStatus('Enviando…', ''); 
+      try {
+        await sendViaWorker(payload);
+      } catch(_e){
+        // fallback a webhook directo si está configurado
+        await sendDirect(payload);
+      }
+      setStatus('¡Enviado! Te responderé pronto.', 'ok'); showToast('¡Solicitud enviada!');
+      form.reset(); updateContactField(); updateCounter(); resetDiscordVerifyUI();
+    }catch(err){
+      console.error(err);
+      setStatus('No se pudo enviar. Revisa tu Worker o Webhook.', 'err'); showToast('Error al enviar. Revisa configuración.', 'err');
+    }finally{
+      disableForm(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
